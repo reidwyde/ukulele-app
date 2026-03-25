@@ -1,0 +1,398 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		05219E3608B52EF095EF2417 /* YINPitchDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE341A29AFF33CA9A8E1ED5 /* YINPitchDetector.swift */; };
+		20BA0AF82EB46061E0F4E980 /* AttemptResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D778648124402CC42E14057 /* AttemptResult.swift */; };
+		292757CB763486E7627F1553 /* DrillPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0248F625CF3FE71C09F4158B /* DrillPrompt.swift */; };
+		2FB4B272239091A7B5945AA6 /* UkuleleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB658BED6E684D4D95A7554 /* UkuleleApp.swift */; };
+		4BF66E21013C8BB51B31590E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 391883372B55FFF36F673C60 /* ContentView.swift */; };
+		51C13F9DCD13544843A33696 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0B266E86BB308318D1C63F /* StatsView.swift */; };
+		52681FB45FF99B183481607D /* DrillSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA6E2BAD2C17BA5166ED54E /* DrillSession.swift */; };
+		81DFF18F32F669B3B7E607DB /* MusicTheory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 355451EB04753DCE6530E49D /* MusicTheory.swift */; };
+		A07DC0D2C8F343E6FDBA161D /* AudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5741896E4EB167ED6A13025 /* AudioEngine.swift */; };
+		A813CA5910C61EA52842E404 /* Note.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C93A23321110FA88755B3D5 /* Note.swift */; };
+		B4B444D861684530C504B435 /* PitchIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19BB79F53AAC2EF06E9C6B79 /* PitchIndicatorView.swift */; };
+		BE046AC7F50A384723694064 /* DrillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35B935B0925D811DDE1405D /* DrillView.swift */; };
+		E2B08EFE22245FD10FD5FCB5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0272FF8C1DA4592AB4F86409 /* SettingsView.swift */; };
+		E4739231E8AA46C66539EE91 /* StatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FF1966E59EF2E1CA6F52A6A /* StatsStore.swift */; };
+		F59CA4CEBE41705216BFBB5A /* SessionRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42172747B4A67AE9A14FA27C /* SessionRecord.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0248F625CF3FE71C09F4158B /* DrillPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillPrompt.swift; sourceTree = "<group>"; };
+		0272FF8C1DA4592AB4F86409 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		19BB79F53AAC2EF06E9C6B79 /* PitchIndicatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchIndicatorView.swift; sourceTree = "<group>"; };
+		1D778648124402CC42E14057 /* AttemptResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttemptResult.swift; sourceTree = "<group>"; };
+		355451EB04753DCE6530E49D /* MusicTheory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicTheory.swift; sourceTree = "<group>"; };
+		391883372B55FFF36F673C60 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		397BC15C554E38B587D4E934 /* UkuleleApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UkuleleApp.entitlements; sourceTree = "<group>"; };
+		42172747B4A67AE9A14FA27C /* SessionRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRecord.swift; sourceTree = "<group>"; };
+		4FF1966E59EF2E1CA6F52A6A /* StatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsStore.swift; sourceTree = "<group>"; };
+		5E0B266E86BB308318D1C63F /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		7C93A23321110FA88755B3D5 /* Note.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Note.swift; sourceTree = "<group>"; };
+		7DA6E2BAD2C17BA5166ED54E /* DrillSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillSession.swift; sourceTree = "<group>"; };
+		8EE341A29AFF33CA9A8E1ED5 /* YINPitchDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YINPitchDetector.swift; sourceTree = "<group>"; };
+		B5741896E4EB167ED6A13025 /* AudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngine.swift; sourceTree = "<group>"; };
+		C0A30220E8E339A71690F68B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D2B0C53216BEAAAAC7197B39 /* UkuleleApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UkuleleApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DFB658BED6E684D4D95A7554 /* UkuleleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UkuleleApp.swift; sourceTree = "<group>"; };
+		F35B935B0925D811DDE1405D /* DrillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		127AC59F7840FB0112359B87 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				4FF1966E59EF2E1CA6F52A6A /* StatsStore.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		2264C011F3D9B8D56E3D9F4A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				391883372B55FFF36F673C60 /* ContentView.swift */,
+				F35B935B0925D811DDE1405D /* DrillView.swift */,
+				19BB79F53AAC2EF06E9C6B79 /* PitchIndicatorView.swift */,
+				0272FF8C1DA4592AB4F86409 /* SettingsView.swift */,
+				5E0B266E86BB308318D1C63F /* StatsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		6BD606F7B19F64B522D2236B /* Logic */ = {
+			isa = PBXGroup;
+			children = (
+				7DA6E2BAD2C17BA5166ED54E /* DrillSession.swift */,
+				355451EB04753DCE6530E49D /* MusicTheory.swift */,
+			);
+			path = Logic;
+			sourceTree = "<group>";
+		};
+		6F2C27183283590023982FDA /* UkuleleApp */ = {
+			isa = PBXGroup;
+			children = (
+				DFB658BED6E684D4D95A7554 /* UkuleleApp.swift */,
+				A4DCAA6AF69F8034ED0EB630 /* Audio */,
+				6BD606F7B19F64B522D2236B /* Logic */,
+				F26EBBC3984C2257B9F5414E /* Models */,
+				7BC5926ED0C2C8F579AB5D18 /* Resources */,
+				127AC59F7840FB0112359B87 /* Storage */,
+				2264C011F3D9B8D56E3D9F4A /* Views */,
+			);
+			path = UkuleleApp;
+			sourceTree = "<group>";
+		};
+		703CE241C753DF3E66464464 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D2B0C53216BEAAAAC7197B39 /* UkuleleApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7BC5926ED0C2C8F579AB5D18 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C0A30220E8E339A71690F68B /* Info.plist */,
+				397BC15C554E38B587D4E934 /* UkuleleApp.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A4DCAA6AF69F8034ED0EB630 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				B5741896E4EB167ED6A13025 /* AudioEngine.swift */,
+				8EE341A29AFF33CA9A8E1ED5 /* YINPitchDetector.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		D8AA799CB78EE4EDD63B7FCE = {
+			isa = PBXGroup;
+			children = (
+				6F2C27183283590023982FDA /* UkuleleApp */,
+				703CE241C753DF3E66464464 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F26EBBC3984C2257B9F5414E /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				1D778648124402CC42E14057 /* AttemptResult.swift */,
+				0248F625CF3FE71C09F4158B /* DrillPrompt.swift */,
+				7C93A23321110FA88755B3D5 /* Note.swift */,
+				42172747B4A67AE9A14FA27C /* SessionRecord.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		96FE27A07AACBEED8CBAA221 /* UkuleleApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E8F780D1B65AD56F03A62DAB /* Build configuration list for PBXNativeTarget "UkuleleApp" */;
+			buildPhases = (
+				7DA23FABE10D98AA8038A0E3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = UkuleleApp;
+			packageProductDependencies = (
+			);
+			productName = UkuleleApp;
+			productReference = D2B0C53216BEAAAAC7197B39 /* UkuleleApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C6001C4A9F3CEEDDE023135C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 6E52F68DDCFF5EE57164F51E /* Build configuration list for PBXProject "UkuleleApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D8AA799CB78EE4EDD63B7FCE;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 703CE241C753DF3E66464464 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				96FE27A07AACBEED8CBAA221 /* UkuleleApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7DA23FABE10D98AA8038A0E3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				20BA0AF82EB46061E0F4E980 /* AttemptResult.swift in Sources */,
+				A07DC0D2C8F343E6FDBA161D /* AudioEngine.swift in Sources */,
+				4BF66E21013C8BB51B31590E /* ContentView.swift in Sources */,
+				292757CB763486E7627F1553 /* DrillPrompt.swift in Sources */,
+				52681FB45FF99B183481607D /* DrillSession.swift in Sources */,
+				BE046AC7F50A384723694064 /* DrillView.swift in Sources */,
+				81DFF18F32F669B3B7E607DB /* MusicTheory.swift in Sources */,
+				A813CA5910C61EA52842E404 /* Note.swift in Sources */,
+				B4B444D861684530C504B435 /* PitchIndicatorView.swift in Sources */,
+				F59CA4CEBE41705216BFBB5A /* SessionRecord.swift in Sources */,
+				E2B08EFE22245FD10FD5FCB5 /* SettingsView.swift in Sources */,
+				E4739231E8AA46C66539EE91 /* StatsStore.swift in Sources */,
+				51C13F9DCD13544843A33696 /* StatsView.swift in Sources */,
+				2FB4B272239091A7B5945AA6 /* UkuleleApp.swift in Sources */,
+				05219E3608B52EF095EF2417 /* YINPitchDetector.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		138208F06040B259A402F014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		335E1B94378194924149458D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = UkuleleApp/Resources/UkuleleApp.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UkuleleApp/Resources/Info.plist;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "UkuleleApp needs microphone access to detect the notes you play on your ukulele.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ukuleleapp.UkuleleApp;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		89445D7AE1C01004F21F906B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = UkuleleApp/Resources/UkuleleApp.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UkuleleApp/Resources/Info.plist;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "UkuleleApp needs microphone access to detect the notes you play on your ukulele.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ukuleleapp.UkuleleApp;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		CBA70B75239D5FFB5314C7ED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6E52F68DDCFF5EE57164F51E /* Build configuration list for PBXProject "UkuleleApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CBA70B75239D5FFB5314C7ED /* Debug */,
+				138208F06040B259A402F014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E8F780D1B65AD56F03A62DAB /* Build configuration list for PBXNativeTarget "UkuleleApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89445D7AE1C01004F21F906B /* Debug */,
+				335E1B94378194924149458D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C6001C4A9F3CEEDDE023135C /* Project object */;
+}
