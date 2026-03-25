@@ -5,8 +5,7 @@ options:
     macOS: "14.0"
   xcodeVersion: "16.0"
 settings:
-  SWIFT_VERSION: "6.0"
-  SWIFT_STRICT_CONCURRENCY: minimal
+  SWIFT_VERSION: "5.0"
 targets:
   UkuleleApp:
     type: application

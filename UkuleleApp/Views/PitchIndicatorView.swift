@@ -1,143 +1,207 @@
 import SwiftUI
 
-/// A circular indicator that shows pitch detection state and results.
+/// A vertical scrolling waterfall showing detected pitch over time.
+/// New readings appear at the top and flow downward. The X axis represents
+/// pitch (note), and the Y axis represents time flowing downward.
 struct PitchIndicatorView: View {
     @EnvironmentObject var drillSession: DrillSession
     @EnvironmentObject var audioEngine: AudioEngine
 
-    // MARK: - Computed Properties
+    @State private var readings: [PitchReading] = []
+    @State private var timer: Timer?
 
-    /// The color of the circle border based on the current state.
-    private var circleColor: Color {
-        switch drillSession.state {
-        case .showingResult:
-            if let result = drillSession.lastResult {
-                return result.isCorrect ? .green : .red
-            }
-            return .gray
-        default:
-            return .gray
-        }
+    private let maxReadings = 100
+    private let updateInterval: TimeInterval = 0.05 // 20fps
+
+    struct PitchReading: Identifiable {
+        let id = UUID()
+        let midiNumber: Double? // continuous MIDI (not rounded) for smooth line
+        let confidence: Double
     }
 
     var body: some View {
-        ZStack {
-            // Background circle with stroke border
-            Circle()
-                .strokeBorder(circleColor, lineWidth: 3)
-                .frame(width: 120, height: 120)
+        VStack(spacing: 8) {
+            // Current detected note
+            currentNoteDisplay
+                .frame(height: 50)
 
-            // Inner content based on state
-            innerContent
+            // Vertical waterfall
+            waterfallCanvas
+                .frame(height: 160)
+                .background(Color.black.opacity(0.3))
+                .cornerRadius(8)
+
+            // Frequency
+            frequencyLabel
         }
-        .animation(.easeInOut(duration: 0.3), value: drillSession.state)
+        .frame(width: 360)
+        .onAppear { startTimer() }
+        .onDisappear { stopTimer() }
     }
 
-    // MARK: - Inner Content
+    // MARK: - Current Note
 
-    @ViewBuilder
-    private var innerContent: some View {
-        switch drillSession.state {
-        case .idle:
-            // Nothing to show when idle
-            EmptyView()
+    private var currentNoteDisplay: some View {
+        Group {
+            if let freq = audioEngine.detectedFrequency, audioEngine.confidence > 0.1 {
+                let (note, centsOff) = MusicTheory.nearestNote(toFrequency: freq)
+                let isTarget = drillSession.currentPrompt.map { $0.note.midiNumber == note.midiNumber } ?? false
 
-        case .prompting:
-            Text("Get ready...")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    Text(note.displayName)
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .foregroundStyle(isTarget ? .green : .primary)
 
-        case .listening:
-            listeningContent
-
-        case .evaluating:
-            Text("Checking...")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-
-        case .showingResult:
-            resultContent
-        }
-    }
-
-    // MARK: - Listening Content
-
-    /// Shown while the app is listening for pitch input.
-    private var listeningContent: some View {
-        VStack(spacing: 6) {
-            Text("\u{1F3A4} Listening...")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-
-            // Show cents offset when a frequency is detected
-            if let frequency = audioEngine.detectedFrequency,
-               audioEngine.confidence > 0.5 {
-                let (_, centsOff) = MusicTheory.nearestNote(toFrequency: frequency)
-                centsOffLabel(centsOff: centsOff)
-            }
-        }
-    }
-
-    // MARK: - Result Content
-
-    /// Shown after the pitch has been evaluated.
-    @ViewBuilder
-    private var resultContent: some View {
-        if let result = drillSession.lastResult {
-            if result.isCorrect {
-                // Correct answer
-                Text("\u{2713}")
-                    .font(.system(size: 48, weight: .bold))
-                    .foregroundStyle(.green)
-            } else {
-                // Incorrect answer
-                VStack(spacing: 6) {
-                    Text("\u{2717}")
-                        .font(.system(size: 48, weight: .bold))
-                        .foregroundStyle(.red)
-
-                    if let detected = result.detectedNote {
-                        Text("Heard: \(detected.displayName)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        let absCents = Int(abs(centsOff))
+                        if centsOff > 2 {
+                            Text("\(absCents)¢ sharp")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        } else if centsOff < -2 {
+                            Text("\(absCents)¢ flat")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        } else {
+                            Text("in tune")
+                                .font(.caption)
+                                .foregroundStyle(.green)
+                        }
                     }
                 }
+            } else {
+                Text("---")
+                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                    .foregroundStyle(.tertiary)
             }
         }
     }
 
-    // MARK: - Cents Offset Label
+    // MARK: - Waterfall Canvas
 
-    /// Displays how many cents sharp or flat the detected pitch is.
-    private func centsOffLabel(centsOff: Double) -> some View {
-        let absCents = Int(abs(centsOff))
+    private var waterfallCanvas: some View {
+        Canvas { context, size in
+            let w = size.width
+            let h = size.height
+            let rowHeight = h / CGFloat(maxReadings)
 
-        let arrow: String
-        let direction: String
+            // MIDI range: 58 (Bb3) to 86 (D6) covers ukulele
+            let midiMin: CGFloat = 58
+            let midiMax: CGFloat = 86
 
-        if centsOff > 2 {
-            arrow = "\u{25B2}"   // up arrow
-            direction = "sharp"
-        } else if centsOff < -2 {
-            arrow = "\u{25BC}"   // down arrow
-            direction = "flat"
+            // Draw note grid lines (vertical)
+            let gridNotes: [(String, Int)] = [("C4", 60), ("E4", 64), ("G4", 67), ("A4", 69), ("C5", 72), ("E5", 76), ("A5", 81)]
+            for (name, midi) in gridNotes {
+                let x = w * CGFloat(CGFloat(midi) - midiMin) / (midiMax - midiMin)
+                let line = Path { p in
+                    p.move(to: CGPoint(x: x, y: 0))
+                    p.addLine(to: CGPoint(x: x, y: h))
+                }
+                context.stroke(line, with: .color(.gray.opacity(0.15)), lineWidth: 0.5)
+
+                // Label at top
+                context.draw(
+                    Text(name).font(.system(size: 7, design: .monospaced)).foregroundStyle(.secondary.opacity(0.4)),
+                    at: CGPoint(x: x, y: 6)
+                )
+            }
+
+            // Draw the pitch line — connect consecutive readings with a line.
+            // Newest reading at top (index 0 after reversal), oldest at bottom.
+            let reversed = readings.reversed() as [PitchReading]
+            var lastPoint: CGPoint? = nil
+
+            for (i, reading) in reversed.enumerated() {
+                guard let midi = reading.midiNumber else {
+                    lastPoint = nil
+                    continue
+                }
+
+                let x = w * CGFloat(CGFloat(midi) - midiMin) / CGFloat(midiMax - midiMin)
+                let y = CGFloat(i) * rowHeight
+                let point = CGPoint(x: x, y: y)
+
+                // Age-based opacity: newer = brighter
+                let age = CGFloat(i) / CGFloat(maxReadings)
+                let opacity = max(0.1, 1.0 - age * 0.8)
+
+                // Dot color: green if matches target
+                let isTarget = drillSession.currentPrompt.map { prompt in
+                    Int(midi.rounded()) == prompt.note.midiNumber
+                } ?? false
+                let color: Color = isTarget ? .green : .cyan
+
+                // Draw dot
+                let dotSize: CGFloat = 4
+                let dotRect = CGRect(x: point.x - dotSize/2, y: point.y - dotSize/2, width: dotSize, height: dotSize)
+                context.fill(Circle().path(in: dotRect), with: .color(color.opacity(opacity)))
+
+                // Draw connecting line to previous point
+                if let prev = lastPoint {
+                    let line = Path { p in
+                        p.move(to: prev)
+                        p.addLine(to: point)
+                    }
+                    context.stroke(line, with: .color(color.opacity(opacity * 0.6)), lineWidth: 1.5)
+                }
+
+                lastPoint = point
+            }
+
+            // Draw target note indicator (vertical highlight band)
+            if let prompt = drillSession.currentPrompt, drillSession.state == .listening {
+                let targetMidi = CGFloat(prompt.note.midiNumber)
+                let x = w * (targetMidi - midiMin) / (midiMax - midiMin)
+                let band = Path { p in
+                    p.addRect(CGRect(x: x - 6, y: 0, width: 12, height: h))
+                }
+                context.fill(band, with: .color(.green.opacity(0.08)))
+            }
+        }
+    }
+
+    // MARK: - Frequency
+
+    private var frequencyLabel: some View {
+        Group {
+            if let freq = audioEngine.detectedFrequency, audioEngine.confidence > 0.1 {
+                Text(String(format: "%.1f Hz", freq))
+                    .font(.system(size: 12, design: .monospaced))
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("--- Hz")
+                    .font(.system(size: 12, design: .monospaced))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+    }
+
+    // MARK: - Timer
+
+    private func startTimer() {
+        timer = Timer.scheduledTimer(withTimeInterval: updateInterval, repeats: true) { _ in
+            addReading()
+        }
+    }
+
+    private func stopTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func addReading() {
+        let reading: PitchReading
+        if let freq = audioEngine.detectedFrequency, audioEngine.confidence > 0.1 {
+            // Use continuous MIDI number for smooth positioning (not snapped to nearest note).
+            let continuousMidi = 69.0 + 12.0 * log2(freq / 440.0)
+            reading = PitchReading(midiNumber: continuousMidi, confidence: audioEngine.confidence)
         } else {
-            arrow = ""
-            direction = "in tune"
+            reading = PitchReading(midiNumber: nil, confidence: 0)
         }
 
-        return Text("\(arrow) \(absCents)\u{00A2} \(direction)")
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+        readings.append(reading)
+        if readings.count > maxReadings {
+            readings.removeFirst(readings.count - maxReadings)
+        }
     }
-}
-
-#Preview {
-    PitchIndicatorView()
-        .environmentObject(AudioEngine())
-        .environmentObject(
-            DrillSession(audioEngine: AudioEngine(), statsStore: StatsStore())
-        )
-        .preferredColorScheme(.dark)
-        .frame(width: 200, height: 200)
 }

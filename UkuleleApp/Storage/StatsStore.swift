@@ -4,7 +4,6 @@ import Foundation
 ///
 /// Data is stored at:
 ///   ~/Library/Application Support/UkuleleApp/sessions.json
-@MainActor
 class StatsStore: ObservableObject {
 
     // MARK: Published State

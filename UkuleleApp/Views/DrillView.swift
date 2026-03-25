@@ -16,6 +16,20 @@ struct DrillView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear {
+            audioEngine.requestPermission()
+            // Start listening immediately so the tuner display is always live.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                if audioEngine.permissionGranted {
+                    audioEngine.startListening()
+                }
+            }
+        }
+        .onChange(of: audioEngine.permissionGranted) { granted in
+            if granted {
+                audioEngine.startListening()
+            }
+        }
     }
 
     // MARK: - Microphone Permission
@@ -59,9 +73,9 @@ struct DrillView: View {
                 .font(.title)
                 .fontWeight(.semibold)
 
-            Text("Practice finding notes on the fretboard")
-                .font(.body)
-                .foregroundStyle(.secondary)
+            // Live tuner always visible
+            PitchIndicatorView()
+                .padding(.vertical, 12)
 
             Button("Start Practice") {
                 drillSession.start()
@@ -70,6 +84,12 @@ struct DrillView: View {
             .controlSize(.large)
 
             Spacer()
+
+            noiseFloorSlider
+                .padding(.bottom, 8)
+
+            stringReference
+                .padding(.bottom, 12)
         }
         .padding()
     }
@@ -95,8 +115,8 @@ struct DrillView: View {
                     .font(.system(size: 96, weight: .bold, design: .rounded))
                     .padding(.bottom, 4)
 
-                // String and fret info
-                Text("\(prompt.stringLabel) \u{2022} \(prompt.fretLabel)")
+                // String info only (no fret — that's what we're drilling)
+                Text(prompt.stringLabel)
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 32)
@@ -114,7 +134,13 @@ struct DrillView: View {
 
             // Bottom toolbar
             bottomToolbar
-                .padding(.bottom, 16)
+                .padding(.bottom, 12)
+
+            noiseFloorSlider
+                .padding(.bottom, 8)
+
+            stringReference
+                .padding(.bottom, 12)
         }
         .padding(.horizontal)
     }
@@ -136,6 +162,61 @@ struct DrillView: View {
                 .foregroundStyle(.secondary)
         }
         .font(.body.monospacedDigit())
+    }
+
+    // MARK: - Noise Floor Slider
+
+    private var noiseFloorSlider: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 8) {
+                Text("Noise")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+
+                // Slider: log scale from 0.00001 to 0.1
+                Slider(
+                    value: Binding(
+                        get: { Double(log10(audioEngine.noiseFloor)) },
+                        set: { audioEngine.noiseFloor = Float(pow(10, $0)) }
+                    ),
+                    in: -5 ... -1
+                )
+                .frame(width: 140)
+
+                // Live RMS level indicator
+                let rmsDisplay = audioEngine.currentRMS
+                let barWidth = min(1.0, CGFloat(rmsDisplay / 0.05)) * 60
+                ZStack(alignment: .leading) {
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(width: 60, height: 6)
+                        .cornerRadius(3)
+                    Rectangle()
+                        .fill(rmsDisplay > audioEngine.noiseFloor ? Color.green : Color.gray.opacity(0.4))
+                        .frame(width: barWidth, height: 6)
+                        .cornerRadius(3)
+                }
+
+                Text(String(format: "%.4f", audioEngine.noiseFloor))
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundStyle(.tertiary)
+                    .frame(width: 45, alignment: .trailing)
+            }
+        }
+    }
+
+    // MARK: - String Reference
+
+    /// Small reference showing which string is which note.
+    private var stringReference: some View {
+        HStack(spacing: 16) {
+            Text("4th: G")
+            Text("3rd: C")
+            Text("2nd: E")
+            Text("1st: A")
+        }
+        .font(.caption2.monospaced())
+        .foregroundStyle(.tertiary)
     }
 
     // MARK: - Bottom Toolbar

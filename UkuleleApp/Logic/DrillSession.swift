@@ -5,18 +5,17 @@ import Combine
 
 enum DrillState: Equatable {
     case idle
-    case prompting
     case listening
-    case evaluating
     case showingResult
 }
 
 // MARK: - Drill Session
 
-/// Manages the flow of a note-drilling practice session.
-/// Listens for pitch via AudioEngine, checks answers via MusicTheory,
-/// and tracks results so they can be saved when the session ends.
-@MainActor
+/// Manages the note drill practice flow.
+///
+/// Uses a "waterfall" approach: the pitch detector streams continuously,
+/// and we track when the same note is held for a minimum duration (~0.3s).
+/// Once a note is held long enough, we evaluate it against the prompt.
 class DrillSession: ObservableObject {
 
     // MARK: Published State
@@ -27,6 +26,11 @@ class DrillSession: ObservableObject {
     @Published var attempts: [AttemptResult] = []
     @Published var fretRange: ClosedRange<Int> = 0...5
 
+    /// The note currently being held (for the waterfall display).
+    @Published var heldNote: Note?
+    /// How long the current note has been held (0.0 to 1.0 for progress display).
+    @Published var holdProgress: Double = 0
+
     // MARK: Dependencies
 
     let audioEngine: AudioEngine
@@ -36,19 +40,16 @@ class DrillSession: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
 
-    // MARK: Timing & Stability
+    // MARK: Timing
 
     private var promptStartTime: Date?
 
-    /// How many consecutive readings must agree before we accept the pitch.
-    /// At a typical audio-callback rate this is roughly half a second.
-    private let requiredStableReadings = 8
-
-    /// The frequency that is currently being "confirmed."
-    private var stableFrequency: Double?
-
-    /// How many consecutive readings have matched `stableFrequency`.
-    private var stablePitchCount: Int = 0
+    /// The MIDI number of the note currently being tracked.
+    private var trackedMIDI: Int?
+    /// When the tracked note started being held.
+    private var holdStartTime: Date?
+    /// How long a note must be held to register (seconds).
+    private let holdDuration: TimeInterval = 0.3
 
     // MARK: Computed Properties
 
@@ -70,20 +71,17 @@ class DrillSession: ObservableObject {
     init(audioEngine: AudioEngine, statsStore: StatsStore) {
         self.audioEngine = audioEngine
         self.statsStore = statsStore
-
         subscribeToPitch()
     }
 
     // MARK: - Public Actions
 
-    /// Begin a new drill session.
     func start() {
         attempts.removeAll()
         lastResult = nil
         advanceToNextPrompt()
     }
 
-    /// Skip the current note without attempting it.
     func skip() {
         guard let prompt = currentPrompt else { return }
 
@@ -98,15 +96,11 @@ class DrillSession: ObservableObject {
             timestamp: Date(),
             responseTime: responseTime()
         )
-
         appendResult(result)
         advanceToNextPrompt()
     }
 
-    /// Stop listening, save the session, and return to idle.
     func endSession() {
-        audioEngine.stopListening()
-
         let record = SessionRecord(
             id: UUID(),
             date: Date(),
@@ -114,68 +108,63 @@ class DrillSession: ObservableObject {
             fretRangeMax: fretRange.upperBound,
             attempts: attempts
         )
-
         statsStore.save(session: record)
-
         state = .idle
         currentPrompt = nil
         lastResult = nil
+        resetHold()
     }
 
-    // MARK: - Private Helpers
+    // MARK: - Private: Pitch Subscription
 
-    /// Subscribe to the audio engine's frequency and confidence streams.
     private func subscribeToPitch() {
-        // Combine the two publishers so we always have both values together.
         audioEngine.$detectedFrequency
             .combineLatest(audioEngine.$confidence)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] frequency, confidence in
-                self?.handlePitchReading(frequency: frequency, confidence: confidence)
+                self?.handlePitch(frequency: frequency, confidence: confidence)
             }
             .store(in: &cancellables)
     }
 
-    /// Process a single pitch reading from the audio engine.
-    private func handlePitchReading(frequency: Double?, confidence: Double) {
-        // Only care about readings while we are actively listening.
-        guard state == .listening,
-              let freq = frequency,
-              confidence > 0.5 else {
+    /// Process each pitch reading — waterfall style.
+    private func handlePitch(frequency: Double?, confidence: Double) {
+        // Always update the held note display (even when idle, for the tuner).
+        guard let freq = frequency, confidence > 0.1 else {
+            // No pitch detected — reset hold tracking.
+            if trackedMIDI != nil {
+                resetHold()
+            }
             return
         }
 
-        // Figure out which note this frequency corresponds to.
         let (detectedNote, _) = MusicTheory.nearestNote(toFrequency: freq)
 
-        // Check if the reading matches the note we've been tracking.
-        if let stableFreq = stableFrequency {
-            let (previousNote, _) = MusicTheory.nearestNote(toFrequency: stableFreq)
+        if detectedNote.midiNumber == trackedMIDI {
+            // Same note — update hold progress.
+            if let start = holdStartTime {
+                let elapsed = Date().timeIntervalSince(start)
+                holdProgress = min(1.0, elapsed / holdDuration)
+                heldNote = detectedNote
 
-            if detectedNote.midiNumber == previousNote.midiNumber {
-                // Same note — keep counting.
-                stablePitchCount += 1
-                stableFrequency = freq // update to latest reading
-            } else {
-                // Different note — reset.
-                resetStability(to: freq)
+                // If held long enough and we're listening, evaluate.
+                if elapsed >= holdDuration && state == .listening {
+                    evaluate(frequency: freq)
+                }
             }
         } else {
-            // First valid reading — start tracking.
-            resetStability(to: freq)
-        }
-
-        // Once we have enough consistent readings, evaluate.
-        if stablePitchCount >= requiredStableReadings {
-            evaluate(frequency: freq)
+            // Different note — start a new hold.
+            trackedMIDI = detectedNote.midiNumber
+            holdStartTime = Date()
+            holdProgress = 0
+            heldNote = detectedNote
         }
     }
 
-    /// Evaluate the detected frequency against the current prompt.
+    // MARK: - Private: Evaluation
+
     private func evaluate(frequency: Double) {
         guard let prompt = currentPrompt else { return }
-
-        state = .evaluating
 
         let (detectedNote, centsOff) = MusicTheory.nearestNote(toFrequency: frequency)
         let correct = MusicTheory.isCorrect(
@@ -200,48 +189,41 @@ class DrillSession: ObservableObject {
         appendResult(result)
         state = .showingResult
 
-        // Auto-advance after a short delay (shorter for correct answers).
-        let delay: Double = correct ? 1.0 : 2.0
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard self?.state == .showingResult else { return }
-            self?.advanceToNextPrompt()
+        if correct {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                guard self?.state == .showingResult else { return }
+                self?.advanceToNextPrompt()
+            }
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                guard self?.state == .showingResult else { return }
+                self?.resetHold()
+                self?.state = .listening
+            }
         }
     }
 
-    /// Move to the next randomly chosen prompt.
+    // MARK: - Private: Navigation
+
     private func advanceToNextPrompt() {
-        resetStability(to: nil)
-
+        resetHold()
         let excludingID = currentPrompt?.id
-        let nextPrompt = MusicTheory.randomPrompt(
-            inFretRange: fretRange,
-            excluding: excludingID
-        )
-
-        currentPrompt = nextPrompt
+        currentPrompt = MusicTheory.randomPrompt(inFretRange: fretRange, excluding: excludingID)
         promptStartTime = Date()
-        state = .prompting
-
-        // Brief moment to read the prompt, then start listening.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            guard self?.state == .prompting else { return }
-            self?.state = .listening
-            self?.audioEngine.startListening()
-        }
+        state = .listening
     }
 
-    /// Reset pitch-stability tracking, optionally starting with a new frequency.
-    private func resetStability(to frequency: Double?) {
-        stableFrequency = frequency
-        stablePitchCount = frequency != nil ? 1 : 0
+    private func resetHold() {
+        trackedMIDI = nil
+        holdStartTime = nil
+        holdProgress = 0
+        heldNote = nil
     }
 
-    /// Append a result to the attempts list.
     private func appendResult(_ result: AttemptResult) {
         attempts.append(result)
     }
 
-    /// Seconds elapsed since the current prompt was shown.
     private func responseTime() -> TimeInterval {
         guard let start = promptStartTime else { return 0 }
         return Date().timeIntervalSince(start)

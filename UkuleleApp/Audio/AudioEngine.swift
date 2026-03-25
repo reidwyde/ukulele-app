@@ -1,88 +1,108 @@
 import AVFoundation
 import Combine
 
-/// Manages microphone input and real-time pitch detection for the ukulele tuner.
-///
-/// Uses AVAudioEngine to capture audio from the default input device and runs
-/// YIN pitch detection on each buffer to publish the detected frequency.
-@MainActor
+private func debugLog(_ msg: String) {
+    let url = URL(fileURLWithPath: "/tmp/uke_debug.log")
+    let line = "\(Date()): \(msg)\n"
+    if let handle = try? FileHandle(forWritingTo: url) {
+        handle.seekToEndOfFile()
+        handle.write(line.data(using: .utf8)!)
+        handle.closeFile()
+    } else {
+        try? line.data(using: .utf8)!.write(to: url)
+    }
+}
+
 class AudioEngine: ObservableObject {
 
-    // MARK: - Published State
-
-    /// The most recently detected pitch frequency in Hz, or nil if no pitch found.
     @Published var detectedFrequency: Double?
-
-    /// Confidence of the current pitch estimate (0 = low, 1 = high).
     @Published var confidence: Double = 0
-
-    /// Whether the engine is actively capturing audio.
     @Published var isListening: Bool = false
-
-    /// Whether the user has granted microphone permission.
     @Published var permissionGranted: Bool = false
 
-    // MARK: - Private Properties
+    /// RMS noise floor — signals below this are ignored. Adjustable via UI slider.
+    @Published var noiseFloor: Float = 0.005
+
+    /// Current RMS level (for showing live level next to the slider).
+    @Published var currentRMS: Float = 0
 
     private var audioEngine: AVAudioEngine?
     private let bufferSize: AVAudioFrameCount = 2048
+    private let pitchQueue = DispatchQueue(label: "com.ukuleleapp.pitch", qos: .userInteractive)
 
-    // MARK: - Permission
+    /// Count of consecutive nil results — only clear display after several misses.
+    private var nilCount = 0
+    private let nilThreshold = 5
 
-    /// Checks the current microphone authorization status and requests access
-    /// if it has not yet been determined.
     func requestPermission() {
         let status = AVCaptureDevice.authorizationStatus(for: .audio)
+        debugLog("permission status = \(status.rawValue)")
 
         switch status {
         case .authorized:
-            permissionGranted = true
-
+            self.permissionGranted = true
+            debugLog("AUDIO: permission already granted")
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .audio) { [weak self] granted in
-                Task { @MainActor in
+                DispatchQueue.main.async {
                     self?.permissionGranted = granted
                 }
             }
-
         case .denied, .restricted:
-            permissionGranted = false
-
+            self.permissionGranted = false
         @unknown default:
-            permissionGranted = false
+            self.permissionGranted = false
         }
     }
 
-    // MARK: - Listening
-
-    /// Creates an AVAudioEngine, installs a tap on the input node, and begins
-    /// capturing audio for pitch detection.
     func startListening() {
         guard !isListening else { return }
 
         let engine = AVAudioEngine()
         let inputNode = engine.inputNode
-
-        // Use the input node's native format (typically 44100 Hz, 1 channel).
         let format = inputNode.outputFormat(forBus: 0)
-
-        // The pitch detector runs on the audio thread — it's a value type with no
-        // shared mutable state, so it's safe to use from the tap callback.
         let detector = YINPitchDetector(sampleRate: format.sampleRate)
+        let queue = self.pitchQueue
 
-        // Install a tap to receive audio buffers. The callback runs on a
-        // background audio thread, so we do the heavy pitch detection there
-        // and only hop to MainActor to publish the result.
-        inputNode.installTap(onBus: 0, bufferSize: bufferSize, format: format) { [weak self] buffer, _ in
+        inputNode.installTap(
+            onBus: 0,
+            bufferSize: bufferSize,
+            format: format
+        ) { [weak self] (buffer: AVAudioPCMBuffer, _: AVAudioTime) in
             guard let channelData = buffer.floatChannelData else { return }
             let frameCount = Int(buffer.frameLength)
             let samples = Array(UnsafeBufferPointer(start: channelData[0], count: frameCount))
 
-            let result = detector.detectPitch(in: samples)
+            // Compute RMS for level display.
+            var sumSq: Float = 0
+            for s in samples { sumSq += s * s }
+            let rms = sqrt(sumSq / Float(samples.count))
 
-            Task { @MainActor [weak self] in
-                self?.detectedFrequency = result.frequency
-                self?.confidence = result.confidence
+            let currentNoiseFloor = self?.noiseFloor ?? 0.005
+            queue.async {
+                let result = detector.detectPitch(in: samples, noiseFloor: currentNoiseFloor)
+
+                DispatchQueue.main.async { [weak self] in
+                    guard let self = self else { return }
+                    self.currentRMS = rms
+
+                    if let freq = result.frequency {
+                        debugLog("PITCH: \(String(format: "%.1f Hz  conf: %.3f", freq, result.confidence))")
+                        self.nilCount = 0
+                        self.detectedFrequency = freq
+                        self.confidence = result.confidence
+                    } else {
+                        self.nilCount += 1
+                        if self.nilCount == 1 || self.nilCount % 20 == 0 {
+                            debugLog("NO PITCH (nil streak: \(self.nilCount))")
+                        }
+                        if self.nilCount >= self.nilThreshold {
+                            self.detectedFrequency = nil
+                            self.confidence = 0
+                        }
+                        // Otherwise keep the previous value on screen.
+                    }
+                }
             }
         }
 
@@ -90,19 +110,17 @@ class AudioEngine: ObservableObject {
             try engine.start()
             audioEngine = engine
             isListening = true
+            debugLog("AUDIO: Engine started, sampleRate: \(format.sampleRate)")
         } catch {
-            print("AudioEngine: failed to start – \(error.localizedDescription)")
+            debugLog("AUDIO: failed to start – \(error.localizedDescription)")
         }
     }
 
-    /// Stops capturing audio, removes the tap, and resets published state.
     func stopListening() {
         guard let engine = audioEngine else { return }
-
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         audioEngine = nil
-
         isListening = false
         detectedFrequency = nil
         confidence = 0
